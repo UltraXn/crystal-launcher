@@ -61,16 +61,14 @@ fn render_home(s: &'static Strings) -> impl IntoElement {
         )
         .child(
             div()
-                .id("home-scroll")
                 .relative()
                 .size_full()
-                .overflow_y_scroll()
+                .overflow_hidden()
                 .px(px(54.))
-                .pt(px(46.))
-                .pb(px(36.))
+                .pt(px(40.))
                 .flex()
                 .flex_col()
-                .gap(px(28.))
+                .gap(px(24.))
                 .child(greeting_header(s))
                 .child(hero_action_row(s))
                 .child(news_feed_section(s)),
@@ -245,12 +243,14 @@ fn profiles_and_partners_section(s: &'static Strings) -> impl IntoElement {
                 .child(profile_card(
                     "profile-bedwars",
                     "icons/bedwars_sword.svg",
+                    0xEF4444,
                     "Hypixel Bedwars",
                     "Forge 1.8.9",
                 ))
                 .child(profile_card(
                     "profile-worldedit",
                     "icons/worldedit_cube.svg",
+                    0xF97316,
                     "WorldEdit",
                     "Fabric 1.21.11",
                 ))
@@ -285,6 +285,7 @@ fn profiles_and_partners_section(s: &'static Strings) -> impl IntoElement {
 fn profile_card(
     id: &'static str,
     icon_path: &'static str,
+    icon_color: u32,
     title: &'static str,
     loader: &'static str,
 ) -> impl IntoElement {
@@ -302,7 +303,12 @@ fn profile_card(
         .flex()
         .items_center()
         .gap(px(10.))
-        .child(svg().path(icon_path).size(px(20.)))
+        .child(
+            svg()
+                .path(icon_path)
+                .size(px(20.))
+                .text_color(rgb(icon_color)),
+        )
         .child(
             div()
                 .flex()
@@ -373,12 +379,15 @@ fn pagination_dots(active_idx: usize) -> impl IntoElement {
 
 fn news_feed_section(s: &'static Strings) -> impl IntoElement {
     div()
-        .mt(px(16.))
+        .mt(px(8.))
+        .flex_1()
+        .min_h(px(0.))
         .flex()
         .flex_col()
         .gap(px(12.))
         .child(
             div()
+                .flex_shrink_0()
                 .text_size(px(11.))
                 .font_weight(gpui::FontWeight::BOLD)
                 .text_color(rgb(Theme::TEXT_PRIMARY))
@@ -386,18 +395,28 @@ fn news_feed_section(s: &'static Strings) -> impl IntoElement {
         )
         .child(
             div()
+                .id("news-feed-scroll")
+                .flex_1()
+                .min_h(px(0.))
+                .overflow_y_scroll()
+                .pb(px(28.))
                 .flex()
-                .gap(px(28.))
-                .child(changelog_card(s))
-                .child(new_version_card(s)),
-        )
-        .child(
-            div()
-                .mt(px(16.))
-                .flex()
-                .gap(px(28.))
-                .child(creator_program_banner(s))
-                .child(new_mods_banner(s)),
+                .flex_col()
+                .gap(px(20.))
+                .child(
+                    div()
+                        .flex()
+                        .gap(px(28.))
+                        .child(changelog_card(s))
+                        .child(new_version_card(s)),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .gap(px(28.))
+                        .child(creator_program_banner(s))
+                        .child(new_mods_banner(s)),
+                ),
         )
 }
 
@@ -680,7 +699,12 @@ fn mod_mini_card(
         .items_center()
         .justify_center()
         .gap(px(8.))
-        .child(svg().path(icon_path).size(px(20.)))
+        .child(
+            svg()
+                .path(icon_path)
+                .size(px(20.))
+                .text_color(rgb(Theme::TEXT_MOD_LABEL)),
+        )
         .child(
             div()
                 .flex()
