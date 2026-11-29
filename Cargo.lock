@@ -1241,7 +1241,9 @@ dependencies = [
 name = "crystal-launcher"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "gpui",
+ "rust-embed",
 ]
 
 [[package]]

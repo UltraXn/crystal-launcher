@@ -1,58 +1,103 @@
+mod assets;
+mod state;
+mod theme;
+mod ui;
+
 use gpui::{
-    div, prelude::*, px, rgb, size, App, Application, Bounds, Context, Window, WindowBounds,
-    WindowOptions,
+    div, prelude::*, px, rgb, size, App, Application, Bounds, Context, TitlebarOptions, Window,
+    WindowBounds, WindowOptions,
 };
 
-/// Root view for the CrystalTides GPUI launcher.
-pub struct CrystalLauncherApp;
+use assets::LauncherAssets;
+use state::{NavSection, SocialTab};
+use theme::Theme;
+use ui::{
+    home_view::render_main_content, nav_rail::render_nav_rail,
+    social_sidebar::render_social_sidebar, title_bar::render_title_bar,
+};
+
+/// Root view for the CrystalTides GPUI launcher (`1386x782` from Figma `526:6121`).
+pub struct CrystalLauncherApp {
+    active_section: NavSection,
+    social_tab: SocialTab,
+}
+
+impl CrystalLauncherApp {
+    fn new() -> Self {
+        Self {
+            active_section: NavSection::Home,
+            social_tab: SocialTab::Friends,
+        }
+    }
+
+    fn select_section(&mut self, section: NavSection, cx: &mut Context<Self>) {
+        if self.active_section != section {
+            self.active_section = section;
+            cx.notify();
+        }
+    }
+
+    fn select_social_tab(&mut self, tab: SocialTab, cx: &mut Context<Self>) {
+        if self.social_tab != tab {
+            self.social_tab = tab;
+            cx.notify();
+        }
+    }
+}
 
 impl Render for CrystalLauncherApp {
-    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         div()
             .flex()
-            .flex_col()
             .size_full()
-            .bg(rgb(0x020617))
-            .text_color(rgb(0xf8fafc))
-            .items_center()
-            .justify_center()
-            .gap_4()
+            .bg(rgb(Theme::BACKGROUND))
+            .text_color(rgb(Theme::TEXT_PRIMARY))
+            .font_family(Theme::FONT_FAMILY)
+            .child(render_nav_rail(
+                self.active_section,
+                cx,
+                Self::select_section,
+            ))
             .child(
                 div()
-                    .px_4()
-                    .py_2()
-                    .rounded_lg()
-                    .bg(rgb(0x0f172a))
-                    .border_1()
-                    .border_color(rgb(0x1e293b))
-                    .text_sm()
-                    .text_color(rgb(0x38bdf8))
-                    .child("CRYSTALTIDES SMP"),
-            )
-            .child(
-                div()
-                    .text_2xl()
-                    .font_weight(gpui::FontWeight::BOLD)
-                    .child("CrystalTides Launcher"),
-            )
-            .child(
-                div()
-                    .text_sm()
-                    .text_color(rgb(0x94a3b8))
-                    .child("Base GPUI inicializada (rama feat/gpui)"),
+                    .flex_1()
+                    .h_full()
+                    .flex()
+                    .flex_col()
+                    .child(render_title_bar(cx))
+                    .child(
+                        div()
+                            .flex_1()
+                            .w_full()
+                            .flex()
+                            .overflow_hidden()
+                            .child(render_main_content(self.active_section))
+                            .child(render_social_sidebar(
+                                self.social_tab,
+                                cx,
+                                Self::select_social_tab,
+                            )),
+                    ),
             )
     }
 }
 
 fn main() {
-    Application::new().run(|cx: &mut App| {
-        let bounds = Bounds::centered(None, size(px(1280.), px(800.)), cx);
-        let options = WindowOptions {
-            window_bounds: Some(WindowBounds::Windowed(bounds)),
-            ..Default::default()
-        };
+    Application::new()
+        .with_assets(LauncherAssets)
+        .run(|cx: &mut App| {
+            let bounds = Bounds::centered(None, size(px(1386.), px(782.)), cx);
+            let options = WindowOptions {
+                window_bounds: Some(WindowBounds::Windowed(bounds)),
+                titlebar: Some(TitlebarOptions {
+                    title: Some("CrystalTides Launcher".into()),
+                    appears_transparent: true,
+                    ..Default::default()
+                }),
+                ..Default::default()
+            };
 
-        cx.open_window(options, |_, cx| cx.new(|_| CrystalLauncherApp))
-            .expect("failed to open CrystalTides Launcher window");
-    });
+            cx.open_window(options, |_, cx| cx.new(|_| CrystalLauncherApp::new()))
+                .expect("failed to open CrystalTides Launcher window");
+        });
 }
