@@ -1,4 +1,5 @@
 mod assets;
+mod i18n;
 mod state;
 mod theme;
 mod ui;
@@ -9,6 +10,7 @@ use gpui::{
 };
 
 use assets::LauncherAssets;
+use i18n::Locale;
 use state::{NavSection, SocialTab};
 use theme::Theme;
 use ui::{
@@ -20,6 +22,7 @@ use ui::{
 pub struct CrystalLauncherApp {
     active_section: NavSection,
     social_tab: SocialTab,
+    locale: Locale,
 }
 
 impl CrystalLauncherApp {
@@ -27,6 +30,7 @@ impl CrystalLauncherApp {
         Self {
             active_section: NavSection::Home,
             social_tab: SocialTab::Friends,
+            locale: Locale::En,
         }
     }
 
@@ -42,6 +46,11 @@ impl CrystalLauncherApp {
             self.social_tab = tab;
             cx.notify();
         }
+    }
+
+    fn toggle_locale(&mut self, cx: &mut Context<Self>) {
+        self.locale = self.locale.toggle();
+        cx.notify();
     }
 }
 
@@ -64,16 +73,17 @@ impl Render for CrystalLauncherApp {
                     .h_full()
                     .flex()
                     .flex_col()
-                    .child(render_title_bar(cx))
+                    .child(render_title_bar(self.locale, cx, Self::toggle_locale))
                     .child(
                         div()
                             .flex_1()
                             .w_full()
                             .flex()
                             .overflow_hidden()
-                            .child(render_main_content(self.active_section))
+                            .child(render_main_content(self.active_section, self.locale))
                             .child(render_social_sidebar(
                                 self.social_tab,
+                                self.locale,
                                 cx,
                                 Self::select_social_tab,
                             )),
@@ -86,11 +96,13 @@ fn main() {
     Application::new()
         .with_assets(LauncherAssets)
         .run(|cx: &mut App| {
+            LauncherAssets::register_fonts(cx);
+
             let bounds = Bounds::centered(None, size(px(1386.), px(782.)), cx);
             let options = WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
                 titlebar: Some(TitlebarOptions {
-                    title: Some("CrystalTides Launcher".into()),
+                    title: Some(Locale::En.strings().window_title.into()),
                     appears_transparent: true,
                     ..Default::default()
                 }),

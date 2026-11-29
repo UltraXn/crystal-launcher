@@ -1,12 +1,26 @@
 use anyhow::anyhow;
-use gpui::{AssetSource, Result, SharedString};
+use gpui::{App, AssetSource, Result, SharedString};
 use rust_embed::RustEmbed;
 use std::borrow::Cow;
 
-/// Embedded static assets (icons, brand logo, and launcher media) compiled into the binary.
+/// Embedded static assets (icons, brand logo, avatars, partners, fonts) compiled into the binary.
 #[derive(RustEmbed)]
 #[folder = "assets"]
 pub struct LauncherAssets;
+
+impl LauncherAssets {
+    /// Registers embedded `.ttf` fonts (Figtree) into GPUI's text system at startup.
+    pub fn register_fonts(cx: &mut App) {
+        let fonts: Vec<Cow<'static, [u8]>> = Self::iter()
+            .filter(|path| path.starts_with("fonts/") && path.ends_with(".ttf"))
+            .filter_map(|path| Self::get(&path).map(|f| f.data))
+            .collect();
+
+        if !fonts.is_empty() {
+            let _ = cx.text_system().add_fonts(fonts);
+        }
+    }
+}
 
 impl AssetSource for LauncherAssets {
     fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
