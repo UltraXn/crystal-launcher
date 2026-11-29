@@ -1,7 +1,11 @@
 [workspace]
-members = [
-    "client/src-tauri",
-    "installer/src-tauri",
-    "uninstaller/src-tauri"
-]
-resolver = "2"
+
+[package]
+name = "crystal-launcher"
+version = "0.1.0"
+edition = "2021"
+description = "CrystalTides SMP desktop launcher built with GPUI"
+publish = false
+
+[dependencies]
+gpui = "0.2.2"
