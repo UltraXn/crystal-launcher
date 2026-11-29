@@ -73,6 +73,19 @@ fn render_home(s: &'static Strings) -> impl IntoElement {
                 .child(hero_action_row(s))
                 .child(news_feed_section(s)),
         )
+        .child(
+            div()
+                .absolute()
+                .left_0()
+                .right_0()
+                .bottom_0()
+                .h(px(160.))
+                .bg(linear_gradient(
+                    180.,
+                    linear_color_stop(Theme::with_alpha(Theme::BACKGROUND, 0x00), 0.),
+                    linear_color_stop(rgb(Theme::BACKGROUND), 0.92),
+                )),
+        )
 }
 
 fn greeting_header(s: &'static Strings) -> impl IntoElement {
@@ -145,15 +158,41 @@ fn hero_action_row(s: &'static Strings) -> impl IntoElement {
 
 fn launch_cta_block(s: &'static Strings) -> impl IntoElement {
     div()
+        .relative()
         .w(px(392.))
+        .h(px(119.))
         .flex_shrink_0()
-        .flex()
-        .flex_col()
+        .child(
+            div()
+                .id("btn-change-version")
+                .absolute()
+                .left_0()
+                .right_0()
+                .top(px(67.))
+                .h(px(52.))
+                .pt(px(24.))
+                .rounded(px(8.))
+                .bg(rgb(Theme::VERSION_PILL_BG))
+                .border_1()
+                .border_color(rgb(Theme::VERSION_PILL_BORDER))
+                .cursor_pointer()
+                .hover(|st| st.bg(rgb(Theme::SURFACE_HOVER)))
+                .flex()
+                .items_center()
+                .justify_center()
+                .text_size(px(9.5))
+                .font_weight(gpui::FontWeight::BOLD)
+                .text_color(rgb(Theme::TEXT_CTA))
+                .child(s.change_version),
+        )
         .child(
             div()
                 .id("btn-launch")
+                .absolute()
+                .left_0()
+                .right_0()
+                .top_0()
                 .h(px(91.))
-                .w_full()
                 .rounded(px(14.))
                 .border_1()
                 .border_color(Theme::with_alpha(0xFFFFFF, 0x8C))
@@ -169,9 +208,7 @@ fn launch_cta_block(s: &'static Strings) -> impl IntoElement {
                     spread_radius: px(-4.),
                 }])
                 .cursor_pointer()
-                .hover(|st| {
-                    st.border_color(Theme::with_alpha(0xFFFFFF, 0xCC))
-                })
+                .hover(|st| st.border_color(Theme::with_alpha(0xFFFFFF, 0xCC)))
                 .flex()
                 .flex_col()
                 .items_center()
@@ -197,28 +234,6 @@ fn launch_cta_block(s: &'static Strings) -> impl IntoElement {
                         .child(img("images/fabric_icon.png").size(px(15.)))
                         .child("1.21.3"),
                 ),
-        )
-        .child(
-            div()
-                .id("btn-change-version")
-                .mt(px(-10.))
-                .pt(px(14.))
-                .pb(px(8.))
-                .h(px(44.))
-                .w_full()
-                .rounded_b(px(8.))
-                .bg(rgb(Theme::VERSION_PILL_BG))
-                .border_1()
-                .border_color(rgb(Theme::VERSION_PILL_BORDER))
-                .cursor_pointer()
-                .hover(|st| st.bg(rgb(Theme::SURFACE_HOVER)))
-                .flex()
-                .items_center()
-                .justify_center()
-                .text_size(px(9.5))
-                .font_weight(gpui::FontWeight::BOLD)
-                .text_color(rgb(Theme::TEXT_CTA))
-                .child(s.change_version),
         )
 }
 

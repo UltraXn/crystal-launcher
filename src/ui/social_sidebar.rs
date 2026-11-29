@@ -1,5 +1,6 @@
 use gpui::{
-    div, img, prelude::*, px, rgb, svg, Context, IntoElement, ObjectFit, SharedString,
+    div, img, linear_color_stop, linear_gradient, prelude::*, px, rgb, svg, Context, IntoElement,
+    ObjectFit, SharedString,
 };
 
 use crate::{
@@ -121,6 +122,7 @@ pub fn render_social_sidebar<T: 'static>(
         .count();
 
     div()
+        .relative()
         .w(px(331.))
         .h_full()
         .flex_shrink_0()
@@ -277,6 +279,19 @@ pub fn render_social_sidebar<T: 'static>(
                 )
                 .into_any_element(),
         })
+        .child(
+            div()
+                .absolute()
+                .left_0()
+                .right_0()
+                .bottom_0()
+                .h(px(160.))
+                .bg(linear_gradient(
+                    180.,
+                    linear_color_stop(Theme::with_alpha(Theme::SIDEBAR_BG, 0x00), 0.),
+                    linear_color_stop(rgb(Theme::SIDEBAR_BG), 0.92),
+                )),
+        )
 }
 
 fn tab_button<T: 'static>(
