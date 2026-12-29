@@ -33,7 +33,7 @@ jobs:
         run: npm run build:tauri
 
       - name: Upload Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: CrystalLauncher-${{ matrix.platform }}
           path: client/src-tauri/target/release/bundle/
